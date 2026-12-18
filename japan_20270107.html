@@ -1,314 +1,374 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan Winter Family Trip · 7–14 Jan 2027</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<style>
-  :root{
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#14223f">
+    <title>Japan Winter Family Trip · 7–14 Jan 2027</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <style>
+    :root{
     --navy:#14223f; --ink:#1f2a44; --muted:#667089; --line:#dde5f0;
     --bg:#eef4fa; --card:#ffffff; --red:#c8102e; --red-soft:#fde8eb;
     --flight:#5b4593; --train:#d9342b; --shinkansen:#1f6fd1; --bus:#1f9d63; --metro:#e08a00;
     --radius:16px;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai","Noto Sans",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-  a{color:var(--shinkansen)}
-  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-
-  /* Header */
-  header{background:linear-gradient(160deg,#14223f 0%,#23406e 60%,#3a6aa5 100%);color:#fff;padding:36px 0 28px;position:relative;overflow:hidden}
-  header::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff55 1.2px,transparent 1.4px),radial-gradient(#ffffff33 1px,transparent 1.2px);background-size:46px 46px,23px 23px;background-position:0 0,11px 17px;pointer-events:none}
-  .hero{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
-  .dot{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px #fff}
-  h1{margin:8px 0 4px;font-size:clamp(28px,4vw,42px);line-height:1.15}
-  .sub{opacity:.85;margin:0}
-  .countdown{background:#ffffff1a;border:1px solid #ffffff33;border-radius:14px;padding:12px 18px;text-align:center;min-width:170px}
-  .countdown b{display:block;font-size:30px;line-height:1.1}
-  .route-strip{position:relative;z-index:1;margin-top:22px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
-  .route-strip span.city{background:#ffffff1f;border:1px solid #ffffff30;padding:4px 10px;border-radius:999px}
-  .route-strip span.arr{opacity:.6}
-
-  section{margin:28px 0}
-  h2{font-size:20px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
-  h2 .bar{width:6px;height:22px;background:var(--red);border-radius:3px}
-
-  /* Flights */
-  .flights{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
-  .flight{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 2px 10px #14223f12;border:1px solid var(--line)}
-  .flight-head{background:var(--flight);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
-  .flight-head .dir{font-size:13px;opacity:.85}
-  .flight-head .fn{font-weight:700;font-size:18px}
-  .flight-body{padding:16px 18px}
-  .times{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
-  .times .t{font-size:28px;font-weight:700;color:var(--navy);line-height:1}
-  .times .ap{font-weight:600;margin-top:4px}
-  .times .ap small{display:block;font-weight:400;color:var(--muted);font-size:12px}
-  .times .mid{text-align:center;color:var(--muted);font-size:12px;min-width:90px}
-  .times .mid .ln{height:2px;background:var(--line);margin:6px 0;position:relative}
-  .times .mid .ln::after{content:"✈";position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);background:#fff;padding:0 4px;color:var(--flight);font-size:13px}
-  .times .right{text-align:right}
-  .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px}
-  .meta div span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
-  .meta div b{font-size:14px}
-  .status{display:inline-block;background:#e3f6ec;color:#147a4a;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px}
-
-  /* Day tabs */
-  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
-  .tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:.15s}
-  .tab small{display:block;color:var(--muted);font-size:11px}
-  .tab b{font-size:14px}
-  .tab:hover{border-color:#b8c6da}
-  .tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .tab.active small{color:#c9d5ea}
-
-  .planner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:14px;align-items:start}
-  @media (max-width:900px){.planner{grid-template-columns:1fr}.mapbox{position:relative!important;top:0!important}}
-  .daycard{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);box-shadow:0 2px 10px #14223f12;overflow:hidden}
-  .day-top{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center}
-  .badge{background:var(--red);color:#fff;border-radius:12px;padding:6px 12px;font-weight:800;font-size:18px;white-space:nowrap}
-  .day-top h3{margin:0;font-size:19px}
-  .day-top .date{color:var(--muted);font-size:13px}
-  .block{padding:16px 20px;border-bottom:1px solid var(--line)}
-  .block:last-child{border-bottom:0}
-  .label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:8px}
-
-  .hotel{display:flex;gap:12px;align-items:flex-start;background:#f6f9fd;border:1px solid var(--line);border-radius:12px;padding:12px}
-  .hotel .ico{font-size:22px}
-  .hotel b{display:block}
-  .hotel .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;text-decoration:none;border-radius:8px;padding:5px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-family:inherit}
-  .btn:hover{border-color:#9fb2cc}
-  .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
-
-  .leg{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
-  .leg:last-child{border-bottom:0}
-  .leg .m{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:16px;flex:0 0 auto}
-  .leg .ft{font-weight:600}
-  .leg .dt{color:var(--muted);font-size:13px}
-  .leg .tip{font-size:12px;background:#fff8e6;border:1px solid #f4e1a8;border-radius:8px;padding:4px 8px;margin-top:6px;color:#6b5410}
-
-  .hl{list-style:none;margin:0;padding:0}
-  .hl li{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
-  .hl input{width:18px;height:18px;margin-top:2px;accent-color:var(--red);flex:0 0 auto;cursor:pointer}
-  .hl label{cursor:pointer}
-  .hl .th{display:block;color:var(--muted);font-size:12px}
-  .hl li.done label{text-decoration:line-through;opacity:.55}
-  .hl .go{margin-left:auto;font-size:12px;text-decoration:none;white-space:nowrap;padding-top:2px}
-  .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
-  .progress i{display:block;height:100%;background:var(--red);width:0;transition:.3s}
-
-  .navbtns{display:flex;justify-content:space-between;padding:12px 20px;background:#f6f9fd}
-
-  .mapbox{position:sticky;top:14px;background:var(--card);border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;box-shadow:0 2px 10px #14223f12}
-  #map{height:560px;background:#dfe9f3}
-  .legend{display:flex;flex-wrap:wrap;gap:12px;padding:10px 14px;font-size:12px;border-top:1px solid var(--line)}
-  .legend span{display:inline-flex;align-items:center;gap:6px}
-  .legend i{width:18px;height:4px;border-radius:2px;display:inline-block}
-  .legend i.dash{background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 9px)!important;height:3px}
-  .mapnote{font-size:11px;color:var(--muted);padding:0 14px 10px}
-  .map-fallback{display:none;padding:40px 20px;text-align:center;color:var(--muted)}
-
-  .pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px #0004}
-  .pin span{transform:rotate(45deg);font-size:14px}
-  .pin.hotel{background:var(--red)}
-  .pin.spot{background:#2b5797}
-  .pin.station{background:#5d6b82;width:22px;height:22px}
-  .pin.station span{font-size:10px}
-  .pin.airport{background:var(--flight)}
-  .leaflet-popup-content{font-family:inherit;font-size:13px}
-  .leaflet-popup-content b{font-size:14px}
-
-  /* Hotels + transport tables */
-  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-  .hcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 2px 10px #14223f0d}
-  .hcard .nights{display:inline-block;background:var(--red-soft);color:var(--red);font-weight:700;font-size:12px;border-radius:999px;padding:2px 9px;margin-bottom:6px}
-  .hcard b{display:block;font-size:15px}
-  .hcard .dates{color:var(--muted);font-size:13px;margin:2px 0 10px}
-  table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);font-size:14px}
-  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-  th{background:#f3f7fc;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-  tr:last-child td{border-bottom:0}
-  .chip{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
-  .tablewrap{overflow-x:auto;border-radius:var(--radius)}
-  .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-  .tipcard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:12px 14px;font-size:14px}
-  .tipcard b{display:block;margin-bottom:2px}
-  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 0 40px}
-  @media print{.tabs,.navbtns,.mapbox{display:none}.planner{grid-template-columns:1fr}}
-  /* timeline */
-  .timeline{list-style:none;margin:0;padding:0;position:relative}
-  .tl{display:grid;grid-template-columns:62px 34px 1fr auto;gap:10px;padding:9px 0;position:relative;align-items:start}
-  .tl::before{content:"";position:absolute;left:83px;top:0;bottom:0;width:2px;background:var(--line);z-index:0}
-  .tl:first-child::before{top:20px}.tl:last-child::before{bottom:calc(100% - 20px)}
-  .tl .tm{font-size:12px;font-weight:700;color:var(--navy);padding-top:8px;text-align:right;white-space:nowrap}
-  .tl .m{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:16px;position:relative;z-index:1}
-  .tl .m.act{background:#fff;border:2px solid #2b5797;font-size:15px}
-  .tl.move .bd{background:#f6f9fd;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
-  .tl.do .bd{padding:6px 2px}
-  .tl .ft{font-weight:600}
-  .tl .dt{color:var(--muted);font-size:13px}
-  .tl .chip{font-size:10px;padding:1px 7px;margin-right:4px;vertical-align:1px}
-  .tl .tip{font-size:12px;background:#fff8e6;border:1px solid #f4e1a8;border-radius:8px;padding:4px 8px;margin-top:6px;color:#6b5410}
-  .tl .go{display:inline-block;font-size:12px;text-decoration:none;margin-top:5px;font-weight:600}
-  .tl input{width:18px;height:18px;margin-top:8px;accent-color:var(--red);cursor:pointer}
-  .tl.done .bd{opacity:.5}.tl.done .ft{text-decoration:line-through}
-  @media (max-width:520px){.tl{grid-template-columns:48px 30px 1fr auto;gap:8px}.tl::before{left:63px}.tl .m{width:30px;height:30px}}
-  .fday{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;box-shadow:0 2px 10px #14223f0d;overflow:hidden}
-  .fday summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px}
-  .fday summary::-webkit-details-marker{display:none}
-  .fday summary .st{flex:1}.fday summary small{display:block;color:var(--muted)}
-  .fday summary .dc{font-size:12px;color:var(--muted)}
-  .fday summary::after{content:"▾";color:var(--muted);transition:.2s}
-  .fday[open] summary::after{transform:rotate(180deg)}
-  .fday[open] summary{border-bottom:1px solid var(--line)}
-  .fday .timeline{padding:8px 16px}
-  .badge.sm{font-size:14px;padding:4px 10px;border-radius:10px}
-  @media print{.fday{break-inside:avoid}.fday .timeline{display:block}}
-  .tabbar{position:sticky;top:0;z-index:1000;background:var(--bg);padding:14px 0 10px;margin:0 -20px;padding-left:20px;padding-right:20px;border-bottom:1px solid var(--line)}
-  .tab.info{border-style:dashed}
-  .tab.info.active{border-style:solid}
-  #dayview .planner{margin-top:20px}
-  #info section:first-child{margin-top:20px}
-  .mapbox{top:96px}
-  [hidden]{display:none!important}
-</style>
-</head>
-<body>
-
-<header>
-  <div class="wrap">
-    <div class="hero">
-      <div>
-        <div class="eyebrow"><span class="dot"></span> Japan Winter Family Trip</div>
-        <h1>8 Days 7 Nights in Snowy Japan</h1>
-        <p class="sub">Thu 7 – Thu 14 January 2027 · Thai Airways · Nagoya in, Osaka out</p>
-      </div>
-      <div class="countdown"><b id="cd">–</b><span id="cdl">days to go</span></div>
-    </div>
-    <div class="route-strip" id="strip"></div>
-  </div>
-</header>
-
-<main class="wrap">
-  <div class="tabbar"><div class="tabs" id="tabs"></div></div>
-
-  <div id="info" hidden>
-  <!-- Flights -->
-  <section>
-    <h2><span class="bar"></span>Flights</h2>
-    <div class="flights">
-      <div class="flight">
-        <div class="flight-head"><div><div class="dir">Outbound · Thu 7 Jan 2027</div><div class="fn">TG 644 · Bangkok → Nagoya</div></div><span class="status">CONFIRMED</span></div>
-        <div class="flight-body">
-          <div class="times">
-            <div><div class="t">00:05</div><div class="ap">BKK<small>Suvarnabhumi Intl.</small></div></div>
-            <div class="mid">5 h 25 m<div class="ln"></div>Nonstop</div>
-            <div class="right"><div class="t">07:30</div><div class="ap">NGO<small>Chubu Centrair · Terminal 1</small></div></div>
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai","Noto Sans",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+    a{color:var(--shinkansen)}
+    .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+    /* Header */
+    header{background:linear-gradient(160deg,#14223f 0%,#23406e 60%,#3a6aa5 100%);color:#fff;padding:36px 0 28px;position:relative;overflow:hidden}
+    header::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff55 1.2px,transparent 1.4px),radial-gradient(#ffffff33 1px,transparent 1.2px);background-size:46px 46px,23px 23px;background-position:0 0,11px 17px;pointer-events:none}
+    .hero{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+    .dot{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px #fff}
+    h1{margin:8px 0 4px;font-size:clamp(28px,4vw,42px);line-height:1.15}
+    .sub{opacity:.85;margin:0}
+    .countdown{background:#ffffff1a;border:1px solid #ffffff33;border-radius:14px;padding:12px 18px;text-align:center;min-width:170px}
+    .countdown b{display:block;font-size:30px;line-height:1.1}
+    .route-strip{position:relative;z-index:1;margin-top:22px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+    .route-strip span.city{background:#ffffff1f;border:1px solid #ffffff30;padding:4px 10px;border-radius:999px}
+    .route-strip span.arr{opacity:.6}
+    section{margin:28px 0}
+    h2{font-size:20px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+    h2 .bar{width:6px;height:22px;background:var(--red);border-radius:3px}
+    /* Flights */
+    .flights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px}
+    .flight{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 2px 10px #14223f12;border:1px solid var(--line)}
+    .flight-head{background:var(--flight);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+    .flight-head .dir{font-size:13px;opacity:.85}
+    .flight-head .fn{font-weight:700;font-size:18px}
+    .flight-body{padding:16px 18px}
+    .times{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+    .times .t{font-size:28px;font-weight:700;color:var(--navy);line-height:1}
+    .times .ap{font-weight:600;margin-top:4px}
+    .times .ap small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+    .times .mid{text-align:center;color:var(--muted);font-size:12px;min-width:90px}
+    .times .mid .ln{height:2px;background:var(--line);margin:6px 0;position:relative}
+    .times .mid .ln::after{content:"✈";position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);background:#fff;padding:0 4px;color:var(--flight);font-size:13px}
+    .times .right{text-align:right}
+    .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px}
+    .meta div span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+    .meta div b{font-size:14px}
+    .status{display:inline-block;background:#e3f6ec;color:#147a4a;font-weight:600;font-size:11px;padding:2px 8px;border-radius:999px}
+    /* Day tabs */
+    .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+    .tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:.15s}
+    .tab small{display:block;color:var(--muted);font-size:11px}
+    .tab b{font-size:14px}
+    .tab:hover{border-color:#b8c6da}
+    .tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .tab.active small{color:#c9d5ea}
+    .planner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:14px;align-items:start}
+    @media (max-width:900px){.planner{grid-template-columns:1fr}.mapbox{position:relative!important;top:0!important}}
+    .daycard{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);box-shadow:0 2px 10px #14223f12;overflow:hidden}
+    .day-top{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center}
+    .badge{background:var(--red);color:#fff;border-radius:12px;padding:6px 12px;font-weight:800;font-size:18px;white-space:nowrap}
+    .day-top h3{margin:0;font-size:19px}
+    .day-top .date{color:var(--muted);font-size:13px}
+    .block{padding:16px 20px;border-bottom:1px solid var(--line)}
+    .block:last-child{border-bottom:0}
+    .label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:8px}
+    .hotel{display:flex;gap:12px;align-items:flex-start;background:#f6f9fd;border:1px solid var(--line);border-radius:12px;padding:12px}
+    .hotel .ico{font-size:22px}
+    .hotel b{display:block}
+    .hotel .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;text-decoration:none;border-radius:8px;padding:5px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-family:inherit}
+    .btn:hover{border-color:#9fb2cc}
+    .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+    .leg{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+    .leg:last-child{border-bottom:0}
+    .leg .m{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:16px;flex:0 0 auto}
+    .leg .ft{font-weight:600}
+    .leg .dt{color:var(--muted);font-size:13px}
+    .leg .tip{font-size:12px;background:#fff8e6;border:1px solid #f4e1a8;border-radius:8px;padding:4px 8px;margin-top:6px;color:#6b5410}
+    .hl{list-style:none;margin:0;padding:0}
+    .hl li{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+    .hl input{width:18px;height:18px;margin-top:2px;accent-color:var(--red);flex:0 0 auto;cursor:pointer}
+    .hl label{cursor:pointer}
+    .hl .th{display:block;color:var(--muted);font-size:12px}
+    .hl li.done label{text-decoration:line-through;opacity:.55}
+    .hl .go{margin-left:auto;font-size:12px;text-decoration:none;white-space:nowrap;padding-top:2px}
+    .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
+    .progress i{display:block;height:100%;background:var(--red);width:0;transition:.3s}
+    .navbtns{display:flex;justify-content:space-between;padding:12px 20px;background:#f6f9fd}
+    .mapbox{position:sticky;top:14px;background:var(--card);border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;box-shadow:0 2px 10px #14223f12}
+    #map{height:560px;background:#dfe9f3}
+    .legend{display:flex;flex-wrap:wrap;gap:12px;padding:10px 14px;font-size:12px;border-top:1px solid var(--line)}
+    .legend span{display:inline-flex;align-items:center;gap:6px}
+    .legend i{width:18px;height:4px;border-radius:2px;display:inline-block}
+    .legend i.dash{background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 9px)!important;height:3px}
+    .mapnote{font-size:11px;color:var(--muted);padding:0 14px 10px}
+    .map-fallback{display:none;padding:40px 20px;text-align:center;color:var(--muted)}
+    .pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px #0004}
+    .pin span{transform:rotate(45deg);font-size:14px}
+    .pin.hotel{background:var(--red)}
+    .pin.spot{background:#2b5797}
+    .pin.station{background:#5d6b82;width:22px;height:22px}
+    .pin.station span{font-size:10px}
+    .pin.airport{background:var(--flight)}
+    .leaflet-popup-content{font-family:inherit;font-size:13px}
+    .leaflet-popup-content b{font-size:14px}
+    /* Hotels + transport tables */
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+    .hcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 2px 10px #14223f0d}
+    .hcard .nights{display:inline-block;background:var(--red-soft);color:var(--red);font-weight:700;font-size:12px;border-radius:999px;padding:2px 9px;margin-bottom:6px}
+    .hcard b{display:block;font-size:15px}
+    .hcard .dates{color:var(--muted);font-size:13px;margin:2px 0 10px}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);font-size:14px}
+    th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+    th{background:#f3f7fc;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    tr:last-child td{border-bottom:0}
+    .chip{display:inline-block;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+    .tablewrap{overflow-x:auto;border-radius:var(--radius)}
+    .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+    .tipcard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:12px 14px;font-size:14px}
+    .tipcard b{display:block;margin-bottom:2px}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 0 40px}
+    @media print{.tabs,.navbtns,.mapbox{display:none}.planner{grid-template-columns:1fr}}
+    /* timeline */
+    .timeline{list-style:none;margin:0;padding:0;position:relative}
+    .tl{display:grid;grid-template-columns:62px 34px 1fr auto;gap:10px;padding:9px 0;position:relative;align-items:start}
+    .tl::before{content:"";position:absolute;left:83px;top:0;bottom:0;width:2px;background:var(--line);z-index:0}
+    .tl:first-child::before{top:20px}.tl:last-child::before{bottom:calc(100% - 20px)}
+    .tl .tm{font-size:12px;font-weight:700;color:var(--navy);padding-top:8px;text-align:right;white-space:nowrap}
+    .tl .m{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:16px;position:relative;z-index:1}
+    .tl .m.act{background:#fff;border:2px solid #2b5797;font-size:15px}
+    .tl.move .bd{background:#f6f9fd;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+    .tl.do .bd{padding:6px 2px}
+    .tl .ft{font-weight:600}
+    .tl .dt{color:var(--muted);font-size:13px}
+    .tl .chip{font-size:10px;padding:1px 7px;margin-right:4px;vertical-align:1px}
+    .tl .tip{font-size:12px;background:#fff8e6;border:1px solid #f4e1a8;border-radius:8px;padding:4px 8px;margin-top:6px;color:#6b5410}
+    .tl .go{display:inline-block;font-size:12px;text-decoration:none;margin-top:5px;font-weight:600}
+    .tl input{width:18px;height:18px;margin-top:8px;accent-color:var(--red);cursor:pointer}
+    .tl.done .bd{opacity:.5}.tl.done .ft{text-decoration:line-through}
+    @media (max-width:520px){.tl{grid-template-columns:48px 30px 1fr auto;gap:8px}.tl::before{left:63px}.tl .m{width:30px;height:30px}}
+    .fday{background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;box-shadow:0 2px 10px #14223f0d;overflow:hidden}
+    .fday summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px}
+    .fday summary::-webkit-details-marker{display:none}
+    .fday summary .st{flex:1}.fday summary small{display:block;color:var(--muted)}
+    .fday summary .dc{font-size:12px;color:var(--muted)}
+    .fday summary::after{content:"▾";color:var(--muted);transition:.2s}
+    .fday[open] summary::after{transform:rotate(180deg)}
+    .fday[open] summary{border-bottom:1px solid var(--line)}
+    .fday .timeline{padding:8px 16px}
+    .badge.sm{font-size:14px;padding:4px 10px;border-radius:10px}
+    @media print{.fday{break-inside:avoid}.fday .timeline{display:block}}
+    .tabbar{position:sticky;top:0;z-index:1000;background:var(--bg);padding:14px 0 10px;margin:0 -20px;padding-left:20px;padding-right:20px;border-bottom:1px solid var(--line)}
+    .tab.info{border-style:dashed}
+    .tab.info.active{border-style:solid}
+    #dayview .planner{margin-top:20px}
+    #info section:first-child{margin-top:20px}
+    .mapbox{top:96px}
+    [hidden]{display:none!important}
+    html,body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+    .tab,.btn,.tl input{touch-action:manipulation}
+    .swipehint{display:none}
+    @media (max-width:640px){
+    body{font-size:14px}
+    .wrap{padding:0 12px}
+    header{padding:18px 0 14px}
+    .hero{gap:10px;align-items:center;flex-wrap:nowrap}
+    .eyebrow{font-size:10px}
+    h1{font-size:21px;margin:4px 0 2px}
+    .sub{font-size:12px}
+    .countdown{min-width:0;padding:8px 10px;border-radius:12px;flex:0 0 auto}
+    .countdown b{font-size:22px}
+    .countdown span{font-size:10px;display:block;line-height:1.2}
+    .route-strip{margin-top:12px;gap:3px;font-size:10.5px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+    .route-strip::-webkit-scrollbar{display:none}
+    .route-strip span.city{padding:2px 7px;white-space:nowrap}
+    .tabbar{margin:0 -12px;padding:8px 12px 8px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 2px 8px #14223f14}
+    .tabs{gap:6px;padding-bottom:2px;scrollbar-width:none;scroll-snap-type:x proximity}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{padding:6px 10px;border-radius:10px;scroll-snap-align:center}
+    .tab small{font-size:9.5px}
+    .tab b{font-size:12px}
+    section{margin:18px 0}
+    h2{font-size:16px;margin-bottom:10px}
+    h2 .bar{height:18px;width:5px}
+    #dayview .planner{margin-top:12px;gap:12px}
+    #info section:first-child{margin-top:14px}
+    .daycard,.mapbox,.flight,.hcard{border-radius:12px}
+    .day-top{padding:12px;gap:10px}
+    .badge{font-size:14px;padding:5px 9px;border-radius:9px}
+    .day-top h3{font-size:16px;line-height:1.25}
+    .day-top .date{font-size:11.5px}
+    .block{padding:12px}
+    .label{font-size:10px;margin-bottom:6px}
+    .hotel{padding:10px;gap:10px;border-radius:10px}
+    .hotel .ico{font-size:18px}
+    .hotel b{font-size:13.5px;line-height:1.3}
+    .hotel span{font-size:11.5px!important}
+    .btn{font-size:11.5px;padding:6px 10px}
+    .tl{grid-template-columns:40px 28px 1fr 22px;gap:7px;padding:7px 0}
+    .tl::before{left:57px}
+    .tl:first-child::before{top:16px}.tl:last-child::before{bottom:calc(100% - 16px)}
+    .tl .tm{font-size:10.5px;padding-top:6px}
+    .tl .m{width:28px;height:28px;border-radius:8px;font-size:13px}
+    .tl .m.act{font-size:12px}
+    .tl.move .bd{padding:6px 8px;border-radius:9px}
+    .tl.do .bd{padding:4px 0}
+    .tl .ft{font-size:13px;line-height:1.3}
+    .tl .dt{font-size:11.5px;line-height:1.4}
+    .tl .chip{font-size:9px;padding:1px 6px}
+    .tl .tip{font-size:11px;padding:4px 7px;margin-top:5px;line-height:1.4}
+    .tl .go{font-size:11px;margin-top:4px}
+    .tl input{width:20px;height:20px;margin-top:4px}
+    .navbtns{padding:10px 12px}
+    .swipehint{display:block;text-align:center;font-size:10.5px;color:var(--muted);padding:0 0 10px;background:#f6f9fd}
+    .mapbox{position:relative!important;top:0!important}
+    #map{height:300px}
+    .legend{gap:8px 10px;padding:8px 10px;font-size:10.5px}
+    .legend i{width:14px}
+    .mapnote{font-size:10px;padding:0 10px 8px}
+    .flight-head{padding:10px 12px}
+    .flight-head .fn{font-size:15px}
+    .flight-head .dir{font-size:11px}
+    .flight-body{padding:12px}
+    .times .t{font-size:22px}
+    .times .ap{font-size:13px}
+    .times .ap small{font-size:10.5px}
+    .times .mid{min-width:64px;font-size:10.5px}
+    .meta{gap:8px;font-size:12px}
+    .meta div span{font-size:9.5px}
+    .meta div b{font-size:12.5px}
+    .hcard{padding:12px}
+    .hcard b{font-size:14px}
+    .hcard .dates{font-size:12px}
+    .tipcard{font-size:12.5px;padding:10px 12px}
+    footer{font-size:10.5px;padding:14px 12px calc(24px + env(safe-area-inset-bottom))}
+    }
+    @media (max-width:360px){
+    h1{font-size:18px}
+    .tl{grid-template-columns:36px 26px 1fr 20px}
+    .tl::before{left:51px}
+    .tl .m{width:26px;height:26px}
+    }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="hero">
+          <div>
+            <div class="eyebrow"><span class="dot"></span> Japan Winter Family Trip</div>
+            <h1>8 Days 7 Nights in Snowy Japan</h1>
+            <p class="sub">Thu 7 – Thu 14 January 2027 · Thai Airways · Nagoya in, Osaka out</p>
           </div>
-          <div class="meta">
-            <div><span>Aircraft</span><b>Boeing 787-9</b></div>
-            <div><span>Class</span><b>Economy (V)</b></div>
-            <div><span>Seat</span><b>46J</b></div>
-            <div><span>Baggage</span><b>1 PC</b></div>
-            <div><span>Fare basis</span><b>VLRSTX</b></div>
-            <div><span>CO₂</span><b>314 kg</b></div>
-          </div>
+          <div class="countdown"><b id="cd">–</b><span id="cdl">days to go</span></div>
         </div>
+        <div class="route-strip" id="strip"></div>
       </div>
-      <div class="flight">
-        <div class="flight-head"><div><div class="dir">Return · Thu 14 Jan 2027</div><div class="fn">TG 623 · Osaka → Bangkok</div></div><span class="status">CONFIRMED</span></div>
-        <div class="flight-body">
-          <div class="times">
-            <div><div class="t">11:00</div><div class="ap">KIX<small>Kansai Intl. · Terminal 1</small></div></div>
-            <div class="mid">6 h 30 m<div class="ln"></div>Nonstop</div>
-            <div class="right"><div class="t">15:30</div><div class="ap">BKK<small>Suvarnabhumi Intl.</small></div></div>
+    </header>
+    <main class="wrap">
+      <div class="tabbar"><div class="tabs" id="tabs"></div></div>
+      <div id="info" hidden>
+        <!-- Flights -->
+        <section>
+          <h2><span class="bar"></span>Flights</h2>
+          <div class="flights">
+            <div class="flight">
+              <div class="flight-head"><div><div class="dir">Outbound · Thu 7 Jan 2027</div><div class="fn">TG 644 · Bangkok → Nagoya</div></div><span class="status">CONFIRMED</span></div>
+              <div class="flight-body">
+                <div class="times">
+                  <div><div class="t">00:05</div><div class="ap">BKK<small>Suvarnabhumi Intl.</small></div></div>
+                  <div class="mid">5 h 25 m<div class="ln"></div>Nonstop</div>
+                  <div class="right"><div class="t">07:30</div><div class="ap">NGO<small>Centrair · T1</small></div></div>
+                </div>
+                <div class="meta">
+                  <div><span>Aircraft</span><b>Boeing 787-9</b></div>
+                  <div><span>Class</span><b>Economy (V)</b></div>
+                  <div><span>Seat</span><b>46J</b></div>
+                  <div><span>Baggage</span><b>1 PC</b></div>
+                  <div><span>Fare basis</span><b>VLRSTX</b></div>
+                  <div><span>CO₂</span><b>314 kg</b></div>
+                </div>
+              </div>
+            </div>
+            <div class="flight">
+              <div class="flight-head"><div><div class="dir">Return · Thu 14 Jan 2027</div><div class="fn">TG 623 · Osaka → Bangkok</div></div><span class="status">CONFIRMED</span></div>
+              <div class="flight-body">
+                <div class="times">
+                  <div><div class="t">11:00</div><div class="ap">KIX<small>Kansai Intl. · T1</small></div></div>
+                  <div class="mid">6 h 30 m<div class="ln"></div>Nonstop</div>
+                  <div class="right"><div class="t">15:30</div><div class="ap">BKK<small>Suvarnabhumi Intl.</small></div></div>
+                </div>
+                <div class="meta">
+                  <div><span>Aircraft</span><b>Boeing 777-300ER</b></div>
+                  <div><span>Class</span><b>Economy (W)</b></div>
+                  <div><span>Seat</span><b>54H</b></div>
+                  <div><span>Baggage</span><b>1 PC</b></div>
+                  <div><span>Fare basis</span><b>WLRSV7DX</b></div>
+                  <div><span>CO₂</span><b>423 kg</b></div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="meta">
-            <div><span>Aircraft</span><b>Boeing 777-300ER</b></div>
-            <div><span>Class</span><b>Economy (W)</b></div>
-            <div><span>Seat</span><b>54H</b></div>
-            <div><span>Baggage</span><b>1 PC</b></div>
-            <div><span>Fare basis</span><b>WLRSV7DX</b></div>
-            <div><span>CO₂</span><b>423 kg</b></div>
+        </section>
+        <!-- Hotels -->
+        <section>
+          <h2><span class="bar"></span>Hotels</h2>
+          <div class="grid2" id="hotels"></div>
+        </section>
+        <section>
+          <h2><span class="bar"></span>Good to know</h2>
+          <div class="tips">
+            <div class="tipcard"><b>Book the Shirakawa-go bus early</b>Nohi Bus Takayama ⇄ Shirakawa-go seats need a reservation and sell out in winter. Book the return too.</div>
+            <div class="tipcard"><b>Reserve JR Hida seats</b>The Nagoya ⇄ Takayama Limited Express gets busy in snow season. The right-hand side going north has the best river views.</div>
+            <div class="tipcard"><b>Ghibli Park tickets</b>Entry is by date-specific advance tickets only. Buy them as soon as January sales open.</div>
+            <div class="tipcard"><b>Last day timing</b>TG623 leaves KIX at 11:00. Take the Haruka around 07:30 from Shin-Osaka so you're at the airport about 2.5 h before departure.</div>
+            <div class="tipcard"><b>Snow gear for kids</b>Hounoki Daira rents sleds and snow wear. Bring waterproof gloves, and expect temperatures well below 0 °C around Hirayu.</div>
+            <div class="tipcard"><b>Luggage forwarding</b>Think about sending big suitcases by takkyubin from Nagoya to the Osaka hotel, so you can travel light through the mountains.</div>
           </div>
-        </div>
+        </section>
       </div>
-    </div>
-  </section>
-
-  <!-- Hotels -->
-  <section>
-    <h2><span class="bar"></span>Hotels</h2>
-    <div class="grid2" id="hotels"></div>
-  </section>
-
-  <section>
-    <h2><span class="bar"></span>Good to know</h2>
-    <div class="tips">
-      <div class="tipcard"><b>Book the Shirakawa-go bus early</b>Nohi Bus Takayama ⇄ Shirakawa-go seats need a reservation and sell out in winter. Book the return too.</div>
-      <div class="tipcard"><b>Reserve JR Hida seats</b>The Nagoya ⇄ Takayama Limited Express gets busy in snow season. The right-hand side going north has the best river views.</div>
-      <div class="tipcard"><b>Ghibli Park tickets</b>Entry is by date-specific advance tickets only. Buy them as soon as January sales open.</div>
-      <div class="tipcard"><b>Last day timing</b>TG623 leaves KIX at 11:00. Take the Haruka around 07:30 from Shin-Osaka so you're at the airport about 2.5 h before departure.</div>
-      <div class="tipcard"><b>Snow gear for kids</b>Hounoki Daira rents sleds and snow wear. Bring waterproof gloves, and expect temperatures well below 0 °C around Hirayu.</div>
-      <div class="tipcard"><b>Luggage forwarding</b>Think about sending big suitcases by takkyubin from Nagoya to the Osaka hotel, so you can travel light through the mountains.</div>
-    </div>
-  </section>
-  </div>
-
-  <div id="dayview">
-  <!-- Day planner -->
-  <section>
-    <div class="planner">
-      <div class="daycard" id="daycard"></div>
-      <div class="mapbox">
-        <div id="map"></div>
-        <div class="map-fallback" id="mapfail">The map couldn't load here (it needs an internet connection). Use the Google Maps buttons in each day instead.</div>
-        <div class="legend">
-          <span style="color:var(--train)"><i style="background:var(--train)"></i>JR Limited Express</span>
-          <span style="color:var(--shinkansen)"><i style="background:var(--shinkansen)"></i>Shinkansen</span>
-          <span style="color:var(--metro)"><i style="background:var(--metro)"></i>Meitetsu / Subway / Local</span>
-          <span style="color:var(--bus)"><i class="dash" style="color:var(--bus)"></i>Nohi Bus</span>
-          <span>🏨 Hotel</span><span>📍 Sight</span>
-        </div>
-        <div class="mapnote">Route lines are schematic and pins approximate. Tap a Google Maps button for the exact location.</div>
+      <div id="dayview">
+        <!-- Day planner -->
+        <section>
+          <div class="planner">
+            <div class="daycard" id="daycard"></div>
+            <div class="mapbox">
+              <div id="map"></div>
+              <div class="map-fallback" id="mapfail">The map couldn't load here (it needs an internet connection). Use the Google Maps buttons in each day instead.</div>
+              <div class="legend">
+                <span style="color:var(--train)"><i style="background:var(--train)"></i>JR Limited Express</span>
+                <span style="color:var(--shinkansen)"><i style="background:var(--shinkansen)"></i>Shinkansen</span>
+                <span style="color:var(--metro)"><i style="background:var(--metro)"></i>Meitetsu / Subway / Local</span>
+                <span style="color:var(--bus)"><i class="dash" style="color:var(--bus)"></i>Nohi Bus</span>
+                <span>🏨 Hotel</span><span>📍 Sight</span>
+              </div>
+              <div class="mapnote">Route lines are schematic and pins approximate. Tap a Google Maps button for the exact location.</div>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
-  </section>
-
-  </div>
-</main>
-
-<footer>Times and costs are approximate. Check again before travelling.</footer>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>
-const gm = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
-const gdir = (o,d) => "https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(d)+"&travelmode=transit";
-
-const COLORS = {walk:"#8a94a8",flight:"#5b4593",train:"#d9342b",shinkansen:"#1f6fd1",bus:"#1f9d63",metro:"#e08a00"};
-const ICON = {walk:"🚶",flight:"✈",train:"🚆",shinkansen:"🚄",bus:"🚌",metro:"🚇"};
-const MODE_NAME = {walk:"Walk",flight:"Flight",train:"JR Limited Express",shinkansen:"Shinkansen",bus:"Nohi Bus",metro:"Rail / Subway"};
-
-const P = { // key places
+    </main>
+  <footer>Times and costs are approximate. Check again before travelling.</footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+  const gm = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  const gdir = (o,d) => "https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(d)+"&travelmode=transit";
+  const COLORS = {walk:"#8a94a8",flight:"#5b4593",train:"#d9342b",shinkansen:"#1f6fd1",bus:"#1f9d63",metro:"#e08a00"};
+  const ICON = {walk:"🚶",flight:"✈",train:"🚆",shinkansen:"🚄",bus:"🚌",metro:"🚇"};
+  const MODE_NAME = {walk:"Walk",flight:"Flight",train:"JR Limited Express",shinkansen:"Shinkansen",bus:"Nohi Bus",metro:"Rail / Subway"};
+  const P = { // key places
   NGO:{n:"Chubu Centrair Intl. Airport (NGO)",ll:[34.8584,136.8054],t:"airport"},
   NAGOYA:{n:"Nagoya Station",ll:[35.1709,136.8815],t:"station"},
   TAKA:{n:"Takayama Station",ll:[36.1413,137.2516],t:"station"},
   SHINOSAKA:{n:"Shin-Osaka Station",ll:[34.7334,135.5002],t:"station"},
   KIX:{n:"Kansai Intl. Airport (KIX)",ll:[34.4320,135.2304],t:"airport"},
-};
-
-const HOTELS = {
+  };
+  const HOTELS = {
   daiwa:{name:"Daiwa Roynet Hotel Nagoya Ekimae",q:"Daiwa Roynet Hotel Nagoya Ekimae",ll:[35.1697,136.8858],area:"Nagoya · near Nagoya Station",nights:"3 nights",dates:"7–10 Jan (Thu–Sun)"},
   green:{name:"Hida Takayama Onsen Takayama Green Hotel",q:"Takayama Green Hotel Hida Takayama",ll:[36.1377,137.2489],area:"Takayama · ~5 min walk from station",nights:"2 nights",dates:"10–12 Jan (Sun–Tue)"},
   okada:{name:"Okada Ryokan Warakutei",q:"Okada Ryokan Warakutei Hirayu Onsen",ll:[36.1860,137.5612],area:"Hirayu Onsen · Japanese ryokan",nights:"1 night",dates:"12–13 Jan (Tue–Wed)"},
   remm:{name:"Remm Shin-Osaka",q:"remm Shin-Osaka",ll:[34.7338,135.5008],area:"Osaka · directly at Shin-Osaka Station",nights:"1 night",dates:"13–14 Jan (Wed–Thu)"},
-};
-
-// route geometries (schematic)
-const R = {
+  };
+  // route geometries (schematic)
+  const R = {
   musky:[[34.8584,136.8054],[34.885,136.835],[35.006,136.900],[35.143,136.901],[35.1709,136.8815]],
   ghibli:[[35.1709,136.8815],[35.1700,136.9080],[35.1630,136.9650],[35.1828,137.0217],[35.1716,137.0886]],
   aonami:[[35.1709,136.8815],[35.1360,136.8640],[35.0820,136.8530],[35.0503,136.8435]],
@@ -318,133 +378,124 @@ const R = {
   nozomi:[[35.1709,136.8815],[35.3164,136.6856],[35.3146,136.2900],[34.9858,135.7588],[34.7334,135.5002]],
   midosuji:[[34.7334,135.5002],[34.7200,135.4990],[34.7025,135.4959]],
   haruka:[[34.7334,135.5002],[34.6465,135.5133],[34.4120,135.3130],[34.4320,135.2304]],
-};
-const rev = a => a.slice().reverse();
-
-// plan items: ["move", time, mode, title, detail, tip?, [dirFrom, dirTo]?]  |  ["do", time, title, thai, spotName?, note?]
-const DAYS = [
+  };
+  const rev = a => a.slice().reverse();
+  // plan items: ["move", time, mode, title, detail, tip?, [dirFrom, dirTo]?]  |  ["do", time, title, thai, spotName?, note?]
+  const DAYS = [
   {n:1,date:"Thu 7 Jan 2027",title:"Arrive Nagoya",hotel:"daiwa",
-   plan:[
-     ["move","00:05","flight","Fly Bangkok (BKK) → Nagoya (NGO)","TG 644 · arrives 07:30 · Seat 46J"],
-     ["do","07:30","Arrive Chubu Centrair, Terminal 1","","","Immigration & customs, then buy Manaca/ICOCA IC cards for the whole family"],
-     ["move","~09:00","metro","Centrair → Nagoya Station","Meitetsu μ-SKY Limited Express · ~28 min","μ-SKY needs a reserved-seat ticket (Meitetsu counter in arrivals).",["Chubu Centrair International Airport","Meitetsu Nagoya Station"]],
-     ["do","~09:40","Drop bags at hotel","","Daiwa Roynet Hotel Nagoya Ekimae","Check-in is usually mid-afternoon; ask to store luggage"],
-     ["move","~10:10","metro","Nagoya Station → Nagoya Castle","Higashiyama Line to Sakae → Meijo Line to Shiyakusho · ~15 min","",["Nagoya Station","Nagoya Castle"]],
-     ["do","~10:30","Nagoya Castle","","Nagoya Castle","Start here — it's the furthest north, so the rest of the day heads south"],
-     ["move","~12:15","metro","Shiyakusho → Hisaya-odori","Meijo Line · 1 stop (~2 min)","",["Nagoya Castle","Hisaya-odori Park"]],
-     ["do","~12:20","Hisaya-odori Park (RAYARD)","","Hisaya-odori Park","Walk south through the park towards Sakae — no transport needed"],
-     ["do","~13:00","Sakae / Oasis 21 (lunch)","","Oasis 21","Sits at the south end of the park"],
-     ["move","~14:30","metro","Sakae → Kamimaezu (Osu)","Meijo Line · 2 stops (~5 min)","",["Oasis 21","Osu Shopping Street"]],
-     ["do","~14:45","Osu Shopping Street","","Osu Shopping Street"],
-     ["do","Alternative","Port of Nagoya Public Aquarium (instead of Osu)","","Port of Nagoya Public Aquarium","From Sakae: Meijo Line → Meiko Line to Nagoyako (~25 min). Closes ~17:00 in winter, so pick either Osu or the aquarium"],
-     ["move","~16:30","metro","Back to Nagoya Station","Tsurumai Line / subway · ~10 min","Early night after the red-eye flight"],
-     ["do","~17:00","Check in & rest","","Daiwa Roynet Hotel Nagoya Ekimae"],
-   ],
-   spots:[["Nagoya Castle",35.1856,136.8991],["Hisaya-odori Park",35.1735,136.9083],["Oasis 21",35.1710,136.9100],["Osu Shopping Street",35.1590,136.9040],["Port of Nagoya Public Aquarium",35.0910,136.8780]],
-   routes:[["metro",R.musky]], extra:["NGO","NAGOYA"]},
-
+  plan:[
+  ["move","00:05","flight","Fly Bangkok (BKK) → Nagoya (NGO)","TG 644 · arrives 07:30 · Seat 46J"],
+  ["do","07:30","Arrive Chubu Centrair, Terminal 1","","","Immigration & customs, then buy Manaca/ICOCA IC cards for the whole family"],
+  ["move","~09:00","metro","Centrair → Nagoya Station","Meitetsu μ-SKY Limited Express · ~28 min","μ-SKY needs a reserved-seat ticket (Meitetsu counter in arrivals).",["Chubu Centrair International Airport","Meitetsu Nagoya Station"]],
+  ["do","~09:40","Drop bags at hotel","","Daiwa Roynet Hotel Nagoya Ekimae","Check-in is usually mid-afternoon; ask to store luggage"],
+  ["move","~10:10","metro","Nagoya Station → Nagoya Castle","Higashiyama Line to Sakae → Meijo Line to Shiyakusho · ~15 min","",["Nagoya Station","Nagoya Castle"]],
+  ["do","~10:30","Nagoya Castle","","Nagoya Castle","Start here — it's the furthest north, so the rest of the day heads south"],
+  ["move","~12:15","metro","Shiyakusho → Hisaya-odori","Meijo Line · 1 stop (~2 min)","",["Nagoya Castle","Hisaya-odori Park"]],
+  ["do","~12:20","Hisaya-odori Park (RAYARD)","","Hisaya-odori Park","Walk south through the park towards Sakae — no transport needed"],
+  ["do","~13:00","Sakae / Oasis 21 (lunch)","","Oasis 21","Sits at the south end of the park"],
+  ["move","~14:30","metro","Sakae → Kamimaezu (Osu)","Meijo Line · 2 stops (~5 min)","",["Oasis 21","Osu Shopping Street"]],
+  ["do","~14:45","Osu Shopping Street","","Osu Shopping Street"],
+  ["do","Alternative","Port of Nagoya Public Aquarium (instead of Osu)","","Port of Nagoya Public Aquarium","From Sakae: Meijo Line → Meiko Line to Nagoyako (~25 min). Closes ~17:00 in winter, so pick either Osu or the aquarium"],
+  ["move","~16:30","metro","Back to Nagoya Station","Tsurumai Line / subway · ~10 min","Early night after the red-eye flight"],
+  ["do","~17:00","Check in & rest","","Daiwa Roynet Hotel Nagoya Ekimae"],
+  ],
+  spots:[["Nagoya Castle",35.1856,136.8991],["Hisaya-odori Park",35.1735,136.9083],["Oasis 21",35.1710,136.9100],["Osu Shopping Street",35.1590,136.9040],["Port of Nagoya Public Aquarium",35.0910,136.8780]],
+  routes:[["metro",R.musky]], extra:["NGO","NAGOYA"]},
   {n:2,date:"Fri 8 Jan 2027",title:"Ghibli Park",hotel:"daiwa",
-   plan:[
-     ["move","~08:45","metro","Nagoya → Fujigaoka → Ai·Chikyuhaku-Kinen-Koen","Higashiyama Subway (~27 min) + Linimo maglev (~13 min)","Weekday opening is usually 10:00. Ghibli Park is closed on Tuesdays (not an issue on Friday).",["Nagoya Station","Ghibli Park"]],
-     ["do","~10:00","Ghibli's Grand Warehouse","","Ghibli Park","Closest to the station, so it comes first. Go in at your ticket time"],
-     ["do","~12:30","Lunch in the park",""],
-     ["do","~13:30","Valley of Witches","","Ghibli Park","Further into the park. Use the park's free shuttle bus to save small legs"],
-     ["move","~16:30","metro","Ghibli Park → Nagoya","Linimo + Higashiyama Subway · ~45 min","The park closes at 17:00 and it's dark by ~17:15 in January"],
-     ["do","Evening","Family dinner near Nagoya Station (hitsumabushi / miso katsu)",""],
-   ],
-   spots:[["Ghibli Park",35.1716,137.0886]],
-   routes:[["metro",R.ghibli]], extra:["NAGOYA"]},
-
+  plan:[
+  ["move","~08:45","metro","Nagoya → Fujigaoka → Ai·Chikyuhaku-Kinen-Koen","Higashiyama Subway (~27 min) + Linimo maglev (~13 min)","Weekday opening is usually 10:00. Ghibli Park is closed on Tuesdays (not an issue on Friday).",["Nagoya Station","Ghibli Park"]],
+  ["do","~10:00","Ghibli's Grand Warehouse","","Ghibli Park","Closest to the station, so it comes first. Go in at your ticket time"],
+  ["do","~12:30","Lunch in the park",""],
+  ["do","~13:30","Valley of Witches","","Ghibli Park","Further into the park. Use the park's free shuttle bus to save small legs"],
+  ["move","~16:30","metro","Ghibli Park → Nagoya","Linimo + Higashiyama Subway · ~45 min","The park closes at 17:00 and it's dark by ~17:15 in January"],
+  ["do","Evening","Family dinner near Nagoya Station (hitsumabushi / miso katsu)",""],
+  ],
+  spots:[["Ghibli Park",35.1716,137.0886]],
+  routes:[["metro",R.ghibli]], extra:["NAGOYA"]},
   {n:3,date:"Sat 9 Jan 2027",title:"LEGOLAND Japan",hotel:"daiwa",
-   plan:[
-     ["move","~09:15","metro","Nagoya → Kinjo-futo","Aonami Line · ~24 min + 5 min walk","Arrive before opening (usually 10:00) — Saturdays are busy",["Nagoya Station","LEGOLAND Japan"]],
-     ["do","~10:00","Family rides first","","LEGOLAND Japan","Head for the most popular rides at opening, before queues build"],
-     ["do","~12:00","Lunch in the park",""],
-     ["do","~13:00","Miniland & photo spots","","LEGOLAND Japan","Easier in the afternoon when the kids are slowing down"],
-     ["do","~15:00","Free play & shop until close","","LEGOLAND Japan"],
-     ["move","~17:00","metro","Kinjo-futo → Nagoya","Aonami Line · ~24 min (easy return)"],
-     ["do","Evening","Pack light for the mountains","","","Optional: send big suitcases ahead to Remm Shin-Osaka by takkyubin (the hotel front desk can arrange it)"],
-   ],
-   spots:[["LEGOLAND Japan",35.0503,136.8435]],
-   routes:[["metro",R.aonami]], extra:["NAGOYA"]},
-
+  plan:[
+  ["move","~09:15","metro","Nagoya → Kinjo-futo","Aonami Line · ~24 min + 5 min walk","Arrive before opening (usually 10:00) — Saturdays are busy",["Nagoya Station","LEGOLAND Japan"]],
+  ["do","~10:00","Family rides first","","LEGOLAND Japan","Head for the most popular rides at opening, before queues build"],
+  ["do","~12:00","Lunch in the park",""],
+  ["do","~13:00","Miniland & photo spots","","LEGOLAND Japan","Easier in the afternoon when the kids are slowing down"],
+  ["do","~15:00","Free play & shop until close","","LEGOLAND Japan"],
+  ["move","~17:00","metro","Kinjo-futo → Nagoya","Aonami Line · ~24 min (easy return)"],
+  ["do","Evening","Pack light for the mountains","","","Optional: send big suitcases ahead to Remm Shin-Osaka by takkyubin (the hotel front desk can arrange it)"],
+  ],
+  spots:[["LEGOLAND Japan",35.0503,136.8435]],
+  routes:[["metro",R.aonami]], extra:["NAGOYA"]},
   {n:4,date:"Sun 10 Jan 2027",title:"Nagoya → Takayama",hotel:"green",
-   plan:[
-     ["do","~09:00","Check out Daiwa Roynet",""],
-     ["move","~09:40","train","Nagoya → Takayama","JR Limited Express Hida · ~2.5 h via Gifu & Gero","Reserve seats; the right side going north has the Hida River views. Buy an ekiben for the ride.",["Nagoya Station","Takayama Station"]],
-     ["do","~12:15","Drop bags at Takayama Green Hotel","","Takayama Green Hotel Hida Takayama","5 min walk from the station"],
-     ["move","~12:45","walk","Walk to Nakabashi Bridge","~15 min east on foot (snowy — wear boots)","",["Takayama Green Hotel","Nakabashi Bridge Takayama"]],
-     ["do","~13:00","Nakabashi Bridge","","Nakabashi Bridge","The red bridge is at the south end of the old town, so it's the natural way in"],
-     ["do","~13:15","Takayama Old Town (Sanmachi Suji) & lunch","","Takayama Old Town","Walk north through the old streets. Try Hida beef sushi & mitarashi dango. Shops close ~17:00"],
-     ["do","~15:00","Hida Takayama Retro Museum","","Hida Takayama Retro Museum","At the north end of Sanmachi, indoors and warm — good once it gets cold"],
-     ["do","~16:30","Evening walk back along the Miyagawa River","","Takayama Old Town"],
-     ["do","~17:15","Check in & hotel onsen","","Takayama Green Hotel Hida Takayama"],
-   ],
-   spots:[["Nakabashi Bridge",36.1394,137.2600],["Takayama Old Town",36.1409,137.2614],["Hida Takayama Retro Museum",36.1430,137.2610]],
-   routes:[["train",R.hida]], extra:["NAGOYA","TAKA"]},
-
+  plan:[
+  ["do","~09:00","Check out Daiwa Roynet",""],
+  ["move","~09:40","train","Nagoya → Takayama","JR Limited Express Hida · ~2.5 h via Gifu & Gero","Reserve seats; the right side going north has the Hida River views. Buy an ekiben for the ride.",["Nagoya Station","Takayama Station"]],
+  ["do","~12:15","Drop bags at Takayama Green Hotel","","Takayama Green Hotel Hida Takayama","5 min walk from the station"],
+  ["move","~12:45","walk","Walk to Nakabashi Bridge","~15 min east on foot (snowy — wear boots)","",["Takayama Green Hotel","Nakabashi Bridge Takayama"]],
+  ["do","~13:00","Nakabashi Bridge","","Nakabashi Bridge","The red bridge is at the south end of the old town, so it's the natural way in"],
+  ["do","~13:15","Takayama Old Town (Sanmachi Suji) & lunch","","Takayama Old Town","Walk north through the old streets. Try Hida beef sushi & mitarashi dango. Shops close ~17:00"],
+  ["do","~15:00","Hida Takayama Retro Museum","","Hida Takayama Retro Museum","At the north end of Sanmachi, indoors and warm — good once it gets cold"],
+  ["do","~16:30","Evening walk back along the Miyagawa River","","Takayama Old Town"],
+  ["do","~17:15","Check in & hotel onsen","","Takayama Green Hotel Hida Takayama"],
+  ],
+  spots:[["Nakabashi Bridge",36.1394,137.2600],["Takayama Old Town",36.1409,137.2614],["Hida Takayama Retro Museum",36.1430,137.2610]],
+  routes:[["train",R.hida]], extra:["NAGOYA","TAKA"]},
   {n:5,date:"Mon 11 Jan 2027",title:"Shirakawa-go day trip",hotel:"green",
-   plan:[
-     ["move","~08:50","bus","Takayama → Shirakawa-go","Nohi Bus from Takayama Nohi Bus Center · ~50 min","Reservation required — book both directions in advance.",["Takayama Nohi Bus Center","Shirakawa-go Bus Terminal"]],
-     ["do","~09:45","Shiroyama Viewpoint","","Shiroyama Viewpoint","Go up first for the classic view before the tour groups arrive. Take the shuttle bus up and walk down the path (~15 min) into the village"],
-     ["do","~10:45","Wada House","","Wada House","Close to where the path from the viewpoint comes down"],
-     ["do","~11:30","Ogimachi Village & gassho-zukuri houses","","Shirakawa-go (Ogimachi)","Walk south through the village (Myozenji Temple, Kanda House)"],
-     ["do","~12:30","Lunch in the village","","Shirakawa-go (Ogimachi)","Then cross the Deai-bashi suspension bridge back to the bus terminal"],
-     ["move","~14:30","bus","Shirakawa-go → Takayama","Nohi Bus · ~50 min","Light-ups are held only on selected winter evenings and need a special booking, so check the dates if you're interested"],
-     ["do","~15:30","Relax at the hotel onsen","","Takayama Green Hotel Hida Takayama"],
-   ],
-   spots:[["Shiroyama Viewpoint",36.2625,136.9075],["Wada House",36.2590,136.9068],["Shirakawa-go (Ogimachi)",36.2560,136.9060]],
-   routes:[["bus",R.shirakawa]], extra:["TAKA"]},
-
+  plan:[
+  ["move","~08:50","bus","Takayama → Shirakawa-go","Nohi Bus from Takayama Nohi Bus Center · ~50 min","Reservation required — book both directions in advance.",["Takayama Nohi Bus Center","Shirakawa-go Bus Terminal"]],
+  ["do","~09:45","Shiroyama Viewpoint","","Shiroyama Viewpoint","Go up first for the classic view before the tour groups arrive. Take the shuttle bus up and walk down the path (~15 min) into the village"],
+  ["do","~10:45","Wada House","","Wada House","Close to where the path from the viewpoint comes down"],
+  ["do","~11:30","Ogimachi Village & gassho-zukuri houses","","Shirakawa-go (Ogimachi)","Walk south through the village (Myozenji Temple, Kanda House)"],
+  ["do","~12:30","Lunch in the village","","Shirakawa-go (Ogimachi)","Then cross the Deai-bashi suspension bridge back to the bus terminal"],
+  ["move","~14:30","bus","Shirakawa-go → Takayama","Nohi Bus · ~50 min","Light-ups are held only on selected winter evenings and need a special booking, so check the dates if you're interested"],
+  ["do","~15:30","Relax at the hotel onsen","","Takayama Green Hotel Hida Takayama"],
+  ],
+  spots:[["Shiroyama Viewpoint",36.2625,136.9075],["Wada House",36.2590,136.9068],["Shirakawa-go (Ogimachi)",36.2560,136.9060]],
+  routes:[["bus",R.shirakawa]], extra:["TAKA"]},
   {n:6,date:"Tue 12 Jan 2027",title:"Snow play & onsen",hotel:"okada",
-   plan:[
-     ["do","~08:30","Check out Takayama Green Hotel",""],
-     ["move","~09:00","bus","Takayama → Hounoki Daira","Nohi Bus (Hirayu / Shin-Hotaka line) · ~45 min","Coin lockers / the resort lodge can hold your luggage",["Takayama Nohi Bus Center","Hounoki Daira Ski Resort"]],
-     ["do","~10:00","Snow play / sledding","","Hounoki Daira Ski Resort","Do the energetic part in the morning while the kids are fresh. Sleds and snow wear can be rented"],
-     ["do","~12:00","Lunch at the resort lodge","","Hounoki Daira Ski Resort"],
-     ["do","~13:00","Kids Land","","Hounoki Daira Ski Resort","Gentler play after lunch"],
-     ["move","~15:00","bus","Hounoki Daira → Hirayu Onsen","Nohi Bus · ~15 min","",["Hounoki Daira Ski Resort","Hirayu Onsen Bus Terminal"]],
-     ["do","~15:30","Check in Okada Ryokan Warakutei","","Okada Ryokan Warakutei Hirayu Onsen"],
-     ["do","Evening","Onsen & kaiseki dinner","","Okada Ryokan Warakutei Hirayu Onsen"],
-   ],
-   spots:[["Hounoki Daira Ski Resort",36.1885,137.4765],["Hirayu Onsen",36.1866,137.5600]],
-   routes:[["bus",R.hirayu]], extra:["TAKA"]},
-
+  plan:[
+  ["do","~08:30","Check out Takayama Green Hotel",""],
+  ["move","~09:00","bus","Takayama → Hounoki Daira","Nohi Bus (Hirayu / Shin-Hotaka line) · ~45 min","Coin lockers / the resort lodge can hold your luggage",["Takayama Nohi Bus Center","Hounoki Daira Ski Resort"]],
+  ["do","~10:00","Snow play / sledding","","Hounoki Daira Ski Resort","Do the energetic part in the morning while the kids are fresh. Sleds and snow wear can be rented"],
+  ["do","~12:00","Lunch at the resort lodge","","Hounoki Daira Ski Resort"],
+  ["do","~13:00","Kids Land","","Hounoki Daira Ski Resort","Gentler play after lunch"],
+  ["move","~15:00","bus","Hounoki Daira → Hirayu Onsen","Nohi Bus · ~15 min","",["Hounoki Daira Ski Resort","Hirayu Onsen Bus Terminal"]],
+  ["do","~15:30","Check in Okada Ryokan Warakutei","","Okada Ryokan Warakutei Hirayu Onsen"],
+  ["do","Evening","Onsen & kaiseki dinner","","Okada Ryokan Warakutei Hirayu Onsen"],
+  ],
+  spots:[["Hounoki Daira Ski Resort",36.1885,137.4765],["Hirayu Onsen",36.1866,137.5600]],
+  routes:[["bus",R.hirayu]], extra:["TAKA"]},
   {n:7,date:"Wed 13 Jan 2027",title:"Hirayu → Osaka",hotel:"remm",
-   plan:[
-     ["do","~07:00","Morning onsen, then breakfast","","Okada Ryokan Warakutei Hirayu Onsen"],
-     ["do","~08:30","Hirayu stroll to Hirayu Great Falls (optional)","","Hirayu Great Falls","~15 min walk each way. Skip it if the path is icy"],
-     ["do","~09:30","Check out",""],
-     ["move","~10:00","bus","Hirayu Onsen → Takayama","Nohi Bus · ~60 min","",["Hirayu Onsen Bus Terminal","Takayama Station"]],
-     ["move","~11:40","train","Takayama → Nagoya","JR Limited Express Hida · ~2.5 h","Pick up lunch/ekiben at Takayama Station before you board",["Takayama Station","Nagoya Station"]],
-     ["move","~14:30","shinkansen","Nagoya → Shin-Osaka","Tokaido Shinkansen Nozomi · ~50 min","",["Nagoya Station","Shin-Osaka Station"]],
-     ["do","~15:30","Check in Remm Shin-Osaka","","remm Shin-Osaka","Collect any luggage you sent ahead"],
-     ["move","~16:15","metro","Shin-Osaka → Umeda","Midosuji Subway · ~6 min","",["Shin-Osaka Station","Yodobashi Umeda"]],
-     ["do","~16:30","Yodobashi Umeda shopping & dinner","","Yodobashi Umeda","Open late (until ~22:00), so there's no rush. Restaurant floors are upstairs"],
-     ["move","~20:00","metro","Umeda → Shin-Osaka","Midosuji Subway · ~6 min"],
-     ["do","Evening","Last night in Osaka — pack","","","Early start tomorrow"],
-   ],
-   spots:[["Hirayu Great Falls",36.1820,137.5700],["Yodobashi Umeda",34.7045,135.4960]],
-   routes:[["bus",rev(R.hirayu)],["train",rev(R.hida)],["shinkansen",R.nozomi],["metro",R.midosuji]], extra:["TAKA","NAGOYA","SHINOSAKA"]},
-
+  plan:[
+  ["do","~07:00","Morning onsen, then breakfast","","Okada Ryokan Warakutei Hirayu Onsen"],
+  ["do","~08:30","Hirayu stroll to Hirayu Great Falls (optional)","","Hirayu Great Falls","~15 min walk each way. Skip it if the path is icy"],
+  ["do","~09:30","Check out",""],
+  ["move","~10:00","bus","Hirayu Onsen → Takayama","Nohi Bus · ~60 min","",["Hirayu Onsen Bus Terminal","Takayama Station"]],
+  ["move","~11:40","train","Takayama → Nagoya","JR Limited Express Hida · ~2.5 h","Pick up lunch/ekiben at Takayama Station before you board",["Takayama Station","Nagoya Station"]],
+  ["move","~14:30","shinkansen","Nagoya → Shin-Osaka","Tokaido Shinkansen Nozomi · ~50 min","",["Nagoya Station","Shin-Osaka Station"]],
+  ["do","~15:30","Check in Remm Shin-Osaka","","remm Shin-Osaka","Collect any luggage you sent ahead"],
+  ["move","~16:15","metro","Shin-Osaka → Umeda","Midosuji Subway · ~6 min","",["Shin-Osaka Station","Yodobashi Umeda"]],
+  ["do","~16:30","Yodobashi Umeda shopping & dinner","","Yodobashi Umeda","Open late (until ~22:00), so there's no rush. Restaurant floors are upstairs"],
+  ["move","~20:00","metro","Umeda → Shin-Osaka","Midosuji Subway · ~6 min"],
+  ["do","Evening","Last night in Osaka — pack","","","Early start tomorrow"],
+  ],
+  spots:[["Hirayu Great Falls",36.1820,137.5700],["Yodobashi Umeda",34.7045,135.4960]],
+  routes:[["bus",rev(R.hirayu)],["train",rev(R.hida)],["shinkansen",R.nozomi],["metro",R.midosuji]], extra:["TAKA","NAGOYA","SHINOSAKA"]},
   {n:8,date:"Thu 14 Jan 2027",title:"Departure day",hotel:null,
-   plan:[
-     ["do","~07:00","Check out Remm Shin-Osaka","","","Grab breakfast at the station or the airport"],
-     ["move","~07:30","train","Shin-Osaka → Kansai Airport","JR Limited Express Haruka · ~50 min","Arrive ~2.5 h before the 11:00 flight.",["Shin-Osaka Station","Kansai International Airport"]],
-     ["do","~08:30","Check in at KIX Terminal 1","","Kansai International Airport"],
-     ["move","11:00","flight","Fly Osaka (KIX) → Bangkok (BKK)","TG 623 · arrives 15:30 · Seat 54H"],
-     ["do","15:30","Arrive Bangkok — trip ends",""],
-   ],
-   spots:[],
-   routes:[["train",R.haruka]], extra:["SHINOSAKA","KIX"]},
-];
-/* ---------- state (checklist) ---------- */
-let done = {};
-try{ done = JSON.parse(localStorage.getItem("jp27-done")||"{}"); }catch(e){}
-const save = () => { try{ localStorage.setItem("jp27-done",JSON.stringify(done)); }catch(e){} };
-
-/* ---------- header ---------- */
-(function(){
+  plan:[
+  ["do","~07:00","Check out Remm Shin-Osaka","","","Grab breakfast at the station or the airport"],
+  ["move","~07:30","train","Shin-Osaka → Kansai Airport","JR Limited Express Haruka · ~50 min","Arrive ~2.5 h before the 11:00 flight.",["Shin-Osaka Station","Kansai International Airport"]],
+  ["do","~08:30","Check in at KIX Terminal 1","","Kansai International Airport"],
+  ["move","11:00","flight","Fly Osaka (KIX) → Bangkok (BKK)","TG 623 · arrives 15:30 · Seat 54H"],
+  ["do","15:30","Arrive Bangkok — trip ends",""],
+  ],
+  spots:[],
+  routes:[["train",R.haruka]], extra:["SHINOSAKA","KIX"]},
+  ];
+  /* ---------- state (checklist) ---------- */
+  let done = {};
+  try{ done = JSON.parse(localStorage.getItem("jp27-done")||"{}"); }catch(e){}
+  const save = () => { try{ localStorage.setItem("jp27-done",JSON.stringify(done)); }catch(e){} };
+  /* ---------- header ---------- */
+  (function(){
   const cities=["Bangkok","Nagoya","Takayama","Shirakawa-go","Hounoki Daira","Hirayu Onsen","Osaka","Bangkok"];
   document.getElementById("strip").innerHTML = cities.map((c,i)=>`<span class="city">${c}</span>${i<cities.length-1?'<span class="arr">→</span>':''}`).join("");
   const dep = new Date("2027-01-07T00:05:00+07:00"), now = new Date();
@@ -453,148 +504,152 @@ const save = () => { try{ localStorage.setItem("jp27-done",JSON.stringify(done))
   if(d>0){cd.textContent=d;cdl.textContent=d===1?"day to go":"days to go";}
   else if(now < new Date("2027-01-14T23:59:00+07:00")){cd.textContent="🗾";cdl.textContent="Trip in progress";}
   else {cd.textContent="✓";cdl.textContent="Trip complete";}
-})();
-
-/* ---------- map ---------- */
-let map=null, layer=null;
-try{
-  map = L.map("map",{scrollWheelZoom:false,zoomControl:true});
+  })();
+  /* ---------- map ---------- */
+  let map=null, layer=null;
+  try{
+  map = L.map("map",{scrollWheelZoom:false,zoomControl:true,tap:false});
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(map);
   layer = L.layerGroup().addTo(map);
-}catch(e){
+  }catch(e){
   document.getElementById("map").style.display="none";
   document.getElementById("mapfail").style.display="block";
-}
-const mk = (cls,emoji)=>L.divIcon({className:"",html:`<div class="pin ${cls}"><span>${emoji}</span></div>`,iconSize:cls==="station"?[22,22]:[30,30],iconAnchor:cls==="station"?[11,22]:[15,30],popupAnchor:[0,-28]});
-
-function drawMap(day){
+  }
+  const mk = (cls,emoji)=>L.divIcon({className:"",html:`<div class="pin ${cls}"><span>${emoji}</span></div>`,iconSize:cls==="station"?[22,22]:[30,30],iconAnchor:cls==="station"?[11,22]:[15,30],popupAnchor:[0,-28]});
+  function drawMap(day){
   if(!map) return;
   layer.clearLayers();
   const pts=[];
   const days = day ? [day] : DAYS;
   const seenH = new Set(), seenP = new Set();
   days.forEach(D=>{
-    D.routes.forEach(([m,coords])=>{
-      L.polyline(coords,{color:COLORS[m],weight:m==="bus"?4:5,opacity:.85,dashArray:m==="bus"?"8 8":null})
-        .bindTooltip(MODE_NAME[m]).addTo(layer);
-      coords.forEach(c=>pts.push(c));
-    });
-    D.extra.forEach(k=>{
-      if(seenP.has(k)) return; seenP.add(k);
-      const p=P[k];
-      L.marker(p.ll,{icon:mk(p.t,p.t==="airport"?"✈":"🚉")}).bindPopup(`<b>${p.n}</b><br><a href="${gm(p.n)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`).addTo(layer);
-      pts.push(p.ll);
-    });
-    D.spots.forEach(([n,la,lo])=>{
-      if(!day) return; // keep overview clean
-      L.marker([la,lo],{icon:mk("spot","📍")}).bindPopup(`<b>${n}</b><br><a href="${gm(n)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`).addTo(layer);
-      pts.push([la,lo]);
-    });
-    if(D.hotel && !seenH.has(D.hotel)){
-      seenH.add(D.hotel);
-      const h=HOTELS[D.hotel];
-      const m = L.marker(h.ll,{icon:mk("hotel","🏨"),zIndexOffset:1000}).bindPopup(`<b>${h.name}</b><br>${h.area}<br>${h.dates}<br><a href="${gm(h.q)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`).addTo(layer);
-      pts.push(h.ll);
-      if(day) setTimeout(()=>m.openPopup(),350);
-    }
+  D.routes.forEach(([m,coords])=>{
+  L.polyline(coords,{color:COLORS[m],weight:m==="bus"?4:5,opacity:.85,dashArray:m==="bus"?"8 8":null})
+  .bindTooltip(MODE_NAME[m]).addTo(layer);
+  coords.forEach(c=>pts.push(c));
+  });
+  D.extra.forEach(k=>{
+  if(seenP.has(k)) return; seenP.add(k);
+  const p=P[k];
+  L.marker(p.ll,{icon:mk(p.t,p.t==="airport"?"✈":"🚉")}).bindPopup(`<b>${p.n}</b><br><a href="${gm(p.n)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`).addTo(layer);
+  pts.push(p.ll);
+  });
+  D.spots.forEach(([n,la,lo])=>{
+  if(!day) return; // keep overview clean
+  L.marker([la,lo],{icon:mk("spot","📍")}).bindPopup(`<b>${n}</b><br><a href="${gm(n)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`).addTo(layer);
+  pts.push([la,lo]);
+  });
+  if(D.hotel && !seenH.has(D.hotel)){
+  seenH.add(D.hotel);
+  const h=HOTELS[D.hotel];
+  const m = L.marker(h.ll,{icon:mk("hotel","🏨"),zIndexOffset:1000}).bindPopup(`<b>${h.name}</b><br>${h.area}<br>${h.dates}<br><a href="${gm(h.q)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`).addTo(layer);
+  pts.push(h.ll);
+  if(day) setTimeout(()=>m.openPopup(),350);
+  }
   });
   if(!day){ Object.values(HOTELS).forEach(h=>{ if(!seenH.has(h)) {} }); }
   if(pts.length) map.fitBounds(L.latLngBounds(pts),{padding:[36,36],maxZoom:14});
   setTimeout(()=>map.invalidateSize(),50);
-}
-
-/* ---------- tabs & day card ---------- */
-let current = 1;
-const TABS=[{k:0,s:'Before you go',b:'✈ Flights & Hotels'}];
-function renderTabs(){
+  }
+  /* ---------- tabs & day card ---------- */
+  let current = 1;
+  const TABS=[{k:0,s:'Before you go',b:'✈ Flights & Hotels'}];
+  function renderTabs(){
   const t = document.getElementById("tabs");
   t.innerHTML = `<button class="tab info ${current===0?'active':''}" data-d="0"><small>Before you go</small><b>✈ Flights &amp; Hotels</b></button>` +
-    DAYS.map(D=>`<button class="tab ${current===D.n?'active':''}" data-d="${D.n}"><small>Day ${D.n} · ${D.date.replace(" 2027","")}</small><b>${D.title}</b></button>`).join("");
+  DAYS.map(D=>`<button class="tab ${current===D.n?'active':''}" data-d="${D.n}"><small>Day ${D.n} · ${D.date.replace(" 2027","")}</small><b>${D.title}</b></button>`).join("");
   t.querySelectorAll(".tab").forEach(b=>b.onclick=()=>select(+b.dataset.d));
-}
-function hotelBlock(key){
+  }
+  function hotelBlock(key){
   if(!key) return `<div class="hotel"><div class="ico">🏠</div><div><b>No hotel. Departure day</b><span class="dt">Check out of Remm Shin-Osaka early</span></div></div>`;
   const h=HOTELS[key];
   return `<div class="hotel"><div class="ico">🏨</div><div><b>${h.name}</b><span style="color:var(--muted);font-size:13px">${h.area}</span>
-    <div class="acts"><a class="btn primary" href="${gm(h.q)}" target="_blank" rel="noopener">📍 Google Maps</a>
-    <button class="btn" onclick="focusHotel('${key}')">🗺 Show on map</button></div></div></div>`;
+  <div class="acts"><a class="btn primary" href="${gm(h.q)}" target="_blank" rel="noopener">📍 Google Maps</a>
+<button class="btn" onclick="focusHotel('${key}')">🗺 Show on map</button></div></div></div>`;
 }
 function itemHTML(D,it,i,checkable){
-  const id=D.n+"-"+i, chk=checkable?`<input type="checkbox" id="c${id}" ${done[id]?'checked':''} onchange="toggle('${id}',this)" title="Mark done">`:"";
-  if(it[0]==="move"){
-    const [,time,m,f,d,tip,dir]=it;
-    return `<li class="tl move ${done[id]?'done':''}"><div class="tm">${time}</div>
-      <div class="m" style="background:${COLORS[m]}">${ICON[m]}</div>
-      <div class="bd"><div class="ft">${f}</div><div class="dt"><span class="chip" style="background:${COLORS[m]}">${MODE_NAME[m]}</span> ${d}</div>
-      ${tip?`<div class="tip">💡 ${tip}</div>`:""}
-      ${dir?`<a class="go" href="${gdir(dir[0],dir[1])}" target="_blank" rel="noopener">🧭 Directions ↗</a>`:""}</div>${chk}</li>`;
-  }
-  const [,time,en,th,spot,note]=it;
-  return `<li class="tl do ${done[id]?'done':''}"><div class="tm">${time}</div>
-    <div class="m act">📍</div>
-    <div class="bd"><div class="ft">${en}</div>${th?`<div class="dt">${th}</div>`:""}
-    ${note?`<div class="tip">💡 ${note}</div>`:""}
-    ${spot?`<a class="go" href="${gm(spot)}" target="_blank" rel="noopener">📍 Google Maps ↗</a>`:""}</div>${chk}</li>`;
+const id=D.n+"-"+i, chk=checkable?`<input type="checkbox" id="c${id}" ${done[id]?'checked':''} onchange="toggle('${id}',this)" title="Mark done">`:"";
+if(it[0]==="move"){
+const [,time,m,f,d,tip,dir]=it;
+return `<li class="tl move ${done[id]?'done':''}"><div class="tm">${time}</div>
+<div class="m" style="background:${COLORS[m]}">${ICON[m]}</div>
+<div class="bd"><div class="ft">${f}</div><div class="dt"><span class="chip" style="background:${COLORS[m]}">${MODE_NAME[m]}</span> ${d}</div>
+${tip?`<div class="tip">💡 ${tip}</div>`:""}
+${dir?`<a class="go" href="${gdir(dir[0],dir[1])}" target="_blank" rel="noopener">🧭 Directions ↗</a>`:""}</div>${chk}</li>`;
+}
+const [,time,en,th,spot,note]=it;
+return `<li class="tl do ${done[id]?'done':''}"><div class="tm">${time}</div>
+<div class="m act">📍</div>
+<div class="bd"><div class="ft">${en}</div>${th?`<div class="dt">${th}</div>`:""}
+${note?`<div class="tip">💡 ${note}</div>`:""}
+${spot?`<a class="go" href="${gm(spot)}" target="_blank" rel="noopener">📍 Google Maps ↗</a>`:""}</div>${chk}</li>`;
 }
 function counts(D){const t=D.plan.length;return [D.plan.filter((_,i)=>done[D.n+"-"+i]).length,t];}
 function renderOverview(){
-  return `<div class="day-top"><div class="badge">8D7N</div><div><h3>Whole trip overview</h3><div class="date">7–14 Jan 2027 · tap a day for the full timeline</div></div></div>
-  <div class="block">${DAYS.map(D=>{const [dn,t]=counts(D);return `<div class="leg" style="cursor:pointer" onclick="select(${D.n})">
-    <div class="m" style="background:var(--red);font-weight:800;font-size:14px">${D.n}</div>
-    <div style="flex:1"><div class="ft">${D.title}</div><div class="dt">${D.date} · ${D.plan.filter(p=>p[0]==="move").map(p=>ICON[p[2]]).join(" ")} · ${D.hotel?"🏨 "+HOTELS[D.hotel].name:"✈ Home"} · ${dn}/${t} done</div></div>
-    <div style="align-self:center;color:var(--muted)">›</div></div>`}).join("")}</div>`;
-}
-function renderDay(D){
+return `<div class="day-top"><div class="badge">8D7N</div><div><h3>Whole trip overview</h3><div class="date">7–14 Jan 2027 · tap a day for the full timeline</div></div></div>
+<div class="block">${DAYS.map(D=>{const [dn,t]=counts(D);return `<div class="leg" style="cursor:pointer" onclick="select(${D.n})">
+  <div class="m" style="background:var(--red);font-weight:800;font-size:14px">${D.n}</div>
+  <div style="flex:1"><div class="ft">${D.title}</div><div class="dt">${D.date} · ${D.plan.filter(p=>p[0]==="move").map(p=>ICON[p[2]]).join(" ")} · ${D.hotel?"🏨 "+HOTELS[D.hotel].name:"✈ Home"} · ${dn}/${t} done</div></div>
+  <div style="align-self:center;color:var(--muted)">›</div></div>`}).join("")}</div>`;
+  }
+  function renderDay(D){
   const [dn,t]=counts(D);
   const nm=D.plan.filter(p=>p[0]==="move").length, na=t-nm;
   return `<div class="day-top"><div class="badge">Day ${D.n}</div><div><h3>${D.title}</h3><div class="date">${D.date} · ${na} activities · ${nm} transfers</div></div></div>
   <div class="block"><div class="label">Stay</div>${hotelBlock(D.hotel)}</div>
   <div class="block"><div class="label">Timeline · activities &amp; transport <span id="cnt" style="float:right;text-transform:none;letter-spacing:0">${dn}/${t} done</span></div>
-    <ul class="timeline">${D.plan.map((it,i)=>itemHTML(D,it,i,true)).join("")}</ul>
-    <div class="progress"><i id="prog" style="width:${t?dn/t*100:0}%"></i></div>
-  </div>
-  <div class="navbtns">
-    <button class="btn" onclick="select(${D.n-1})">‹ ${D.n===1?'Flights &amp; Hotels':'Day '+(D.n-1)}</button>
-    ${D.n<8?`<button class="btn" onclick="select(${D.n+1})">Day ${D.n+1} ›</button>`:'<span></span>'}
-  </div>`;
+<ul class="timeline">${D.plan.map((it,i)=>itemHTML(D,it,i,true)).join("")}</ul>
+<div class="progress"><i id="prog" style="width:${t?dn/t*100:0}%"></i></div>
+</div>
+<div class="navbtns">
+<button class="btn" onclick="select(${D.n-1})">‹ ${D.n===1?'Flights &amp; Hotels':'Day '+(D.n-1)}</button>
+${D.n<8?`<button class="btn" onclick="select(${D.n+1})">Day ${D.n+1} ›</button>`:'<span></span>'}
+</div><div class="swipehint">Swipe left / right to change day</div>`;
 }
 function select(n){
-  if(n<0||n>8) return;
-  current=n; renderTabs();
-  document.getElementById("info").hidden = n!==0;
-  document.getElementById("dayview").hidden = n===0;
-  if(n>0){
-    document.getElementById("daycard").innerHTML = renderDay(DAYS[n-1]);
-    drawMap(DAYS[n-1]);
-  }
-  try{ history.replaceState(null,"",n===0?"#info":"#day"+n); }catch(e){}
-  const at=document.querySelector(".tab.active"); if(at) at.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
-  window.scrollTo({top:Math.min(window.scrollY,document.querySelector(".tabbar").offsetTop),behavior:"smooth"});
+if(n<0||n>8) return;
+current=n; renderTabs();
+document.getElementById("info").hidden = n!==0;
+document.getElementById("dayview").hidden = n===0;
+if(n>0){
+document.getElementById("daycard").innerHTML = renderDay(DAYS[n-1]);
+drawMap(DAYS[n-1]);
 }
+try{ history.replaceState(null,"",n===0?"#info":"#day"+n); }catch(e){}
+const at=document.querySelector(".tab.active"); if(at) at.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+const tb=document.querySelector(".tabbar"); if(window.scrollY>tb.offsetTop) window.scrollTo({top:tb.offsetTop,behavior:"smooth"});
+}
+(function(){
+let x0=null,y0=null,t0=0;
+const el=document.getElementById("daycard");
+el.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now();},{passive:true});
+el.addEventListener("touchend",e=>{
+if(x0===null) return; const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0; x0=null;
+if(Date.now()-t0<600 && Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.8){ select(dx<0?Math.min(8,current+1):Math.max(0,current-1)); }
+},{passive:true});
+})();
 document.addEventListener("keydown",e=>{
-  if(/input|textarea/i.test(e.target.tagName)) return;
-  if(e.key==="ArrowRight") select(Math.min(8,current+1));
-  if(e.key==="ArrowLeft") select(Math.max(0,current-1));
+if(/input|textarea/i.test(e.target.tagName)) return;
+if(e.key==="ArrowRight") select(Math.min(8,current+1));
+if(e.key==="ArrowLeft") select(Math.max(0,current-1));
 });
 function toggle(id,el){
-  if(el.checked) done[id]=true; else delete done[id]; save();
-  document.querySelectorAll(`#c${CSS.escape(id)}, [data-id="${id}"]`).forEach(x=>{x.checked=el.checked;x.closest("li").classList.toggle("done",el.checked);});
-  el.closest("li").classList.toggle("done",el.checked);
-  if(current){const D=DAYS[current-1],[dn,t]=counts(D);const c=document.getElementById("cnt");if(c){c.textContent=`${dn}/${t} done`;document.getElementById("prog").style.width=(dn/t*100)+"%";}}
+if(el.checked) done[id]=true; else delete done[id]; save();
+document.querySelectorAll(`#c${CSS.escape(id)}, [data-id="${id}"]`).forEach(x=>{x.checked=el.checked;x.closest("li").classList.toggle("done",el.checked);});
+el.closest("li").classList.toggle("done",el.checked);
+if(current){const D=DAYS[current-1],[dn,t]=counts(D);const c=document.getElementById("cnt");if(c){c.textContent=`${dn}/${t} done`;document.getElementById("prog").style.width=(dn/t*100)+"%";}}
 }
 function focusHotel(k){
-  if(!map) { window.open(gm(HOTELS[k].q),"_blank"); return; }
-  const h=HOTELS[k]; map.setView(h.ll,16);
-  layer.eachLayer(l=>{ if(l.getLatLng && l.getLatLng().equals(L.latLng(h.ll))) l.openPopup(); });
-  document.querySelector(".mapbox").scrollIntoView({behavior:"smooth",block:"nearest"});
+if(!map) { window.open(gm(HOTELS[k].q),"_blank"); return; }
+const h=HOTELS[k]; map.setView(h.ll,16);
+layer.eachLayer(l=>{ if(l.getLatLng && l.getLatLng().equals(L.latLng(h.ll))) l.openPopup(); });
+document.querySelector(".mapbox").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-
 /* ---------- hotels ---------- */
 document.getElementById("hotels").innerHTML = Object.entries(HOTELS).map(([k,h])=>`<div class="hcard">
   <span class="nights">${h.nights}</span><b>${h.name}</b><div class="dates">${h.dates} · ${h.area}</div>
   <a class="btn primary" href="${gm(h.q)}" target="_blank" rel="noopener">📍 Google Maps</a>
-  <button class="btn" onclick="select(${DAYS.find(D=>D.hotel===k).n});setTimeout(()=>focusHotel('${k}'),400)">🗺 Show on map</button></div>`).join("");
-
+<button class="btn" onclick="select(${DAYS.find(D=>D.hotel===k).n});setTimeout(()=>focusHotel('${k}'),400)">🗺 Show on map</button></div>`).join("");
 (function(){const h=location.hash.match(/^#day([1-8])$/);select(location.hash==="#info"?0:h?+h[1]:1);})();
 </script>
 </body>
